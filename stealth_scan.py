@@ -18,7 +18,7 @@ def syn_stealth_scan(ip_address: str, port: int) -> str|PermissionError:
         elif response.haslayer("TCP"):
             tcp_flags = response.getlayer("TCP").flags
             
-            if tcp_flags == 0x12: # SYN-ACK
+            if tcp_flags == 0x12: # SYN-ACK hexadecimal (0x02 + 0x10)
                 line = f"Port {port}: Open"
         
                 reset = IP(dst=ip_address)/TCP(sport=source_port, dport=port, flags="R")
@@ -26,7 +26,7 @@ def syn_stealth_scan(ip_address: str, port: int) -> str|PermissionError:
 
                 print(line)
                 return line
-            elif tcp_flags == 0x14: # RST-ACK
+            elif tcp_flags == 0x14: # RST-ACK hexadecimal (0x04 + 0x10)
                 line = f"Port {port}: Closed"
                 print(line)
                 return line
