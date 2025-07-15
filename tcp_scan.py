@@ -5,18 +5,26 @@ def tcp_scan(ip_address: str, port: int) -> str:
     sock.settimeout(3)
 
     result = sock.connect_ex((ip_address, port))
+    # print(result)
+
     line = ""
-    print(result)
+    service = ""
 
     if result == 0:
-        if port == 80 | port == 8080 | port == 443:
-            http_request = "GET / HTTP/1.0\r\nHost: {}\r\n\r\n".format(ip_address)
-            sock.sendall(http_request)
+        try:
+            if port == 80 or port == 8080: # HTTP or HTTP-alt (localhost)
+                http_request = f"GET / HTTP/1.1\r\nHost: {ip_address}\r\nConnection: close\r\n\r\n"
+                sock.sendall(http_request.encode())
+                service = sock.recv(4096).decode(errors="replace").strip()
+                service = service.split("/")[0]
+            else:
+                service = sock.recv(4096).decode(errors="replace").strip()
+        except TimeoutError:
+            service = "Service detection timed out"
 
-        service = sock.recv(8192).decode(errors="replace").strip()
         line = f"Port {port}: Open - {service}"
         print(line)
-    elif result == 111:
+    elif result == 111: # Connection refused
         line = f"Port {port}: Closed"
         print(line)
     else:

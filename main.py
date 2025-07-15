@@ -12,7 +12,7 @@ def main():
     parser.add_argument("-tcp", help="TCP connect scan", action="store_true")
     parser.add_argument("-udp", help="UDP scan", action="store_true")
     parser.add_argument("-s", help="SYN stealth scan", action="store_true")
-    parser.add_argument("-f", help="Save output to file (provide filename after flag)")
+    parser.add_argument("-f", nargs="?", const="__MISSING__", help="Save output to file (provide filename after flag)")
 
     args = parser.parse_args()
 
@@ -26,9 +26,14 @@ def main():
         print(parser.print_help())
         return
     
+    if args.f == "__MISSING__":
+        print("Please specify filename!\n")
+        print(parser.print_help())
+        return
+    
     ports = parse_ports(args.p)
     if ports == ValueError:
-        print(f"Error: Given ports {args.p} are not valid. Please try again.")
+        print(f"Error: Specified ports {args.p} are not valid. Please try again.")
         print(parser.print_help())
         return
 
@@ -39,15 +44,21 @@ def main():
         line = f"Scanning ports {args.p} on {args.ip} - TCP"
         print(line)
         results.append(line)
+        
         for port in ports:
             result = tcp_scan(args.ip, port)
             results.append(result)
+
+        os_detection = tcp_os_detection(results)
+        results.append(os_detection)
+        print(os_detection)
 
     # UDP scan
     if args.udp:
         line = f"Scanning ports {args.p} on {args.ip} - UDP"
         print(line)
         results.append(line)
+
         for port in ports:
             result = udp_scan(args.ip, port)
             if result == PermissionError:
@@ -62,8 +73,11 @@ def main():
         line = f"Scanning ports {args.p} on {args.ip} - SYN stealth scan"
         print(line)
         results.append(line)
+
+        os_guess = ""
+
         for port in ports:
-            result = syn_stealth_scan(args.ip, port)
+            result, os_guess = syn_stealth_scan(args.ip, port)
             if result == PermissionError:
                 print("Permission error. Use 'sudo' at the beginning of the commmand.")
                 print(parser.print_help())
@@ -71,12 +85,18 @@ def main():
 
             results.append(result)
 
+        if os_guess != None:
+            results.append(os_guess)
+            print(os_guess)
+
     # Save output to a file
-    if args.f:
-        with open(str(args.f), "w") as file:
+    if args.f and args.f != "__MISSING__":
+        filename = unique_filename(args.f)
+
+        with open(filename, "w") as file:
             for line in results:
                 file.write(line + "\n")
             file.close()
-        print(f"Result written to file: {args.f}")
+        print(f"Result written to file: {filename}")
 
 main()

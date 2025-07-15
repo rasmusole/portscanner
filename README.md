@@ -1,79 +1,88 @@
-# PORT PROWLER by Rasmus Olenius
+# Port Prowler by Rasmus Olenius
+
 ## Table of Contents
-- [Overview](#overview)
-- [Setup instructions](#setup-instructions)
-- [Usage guide](#usage-guide)
-- [Essential concepts](#essential-concepts)
- 
+
+-   [Overview](#overview)
+-   [Setup instructions](#setup-instructions)
+-   [Usage guide](#usage-guide)
+-   [Essential concepts](#essential-concepts)
+
 ## Overview
 
-<code style="color:red">IMPORTANT!</code> Only scan networks you own or have permission to scan!
+<code style="color:red">IMPORTANT!</code> ONLY SCAN NETWORKS THAT YOU OWN OR HAVE PERMISSION TO SCAN!
 
-This is a CLI tool for scanning specified ports on a target IP address. The tool determines if a port is open, closed or filtered. Depending on the scanning method, if a port's status is unclear, it can show that the port is 'open|filtered' meaning the port is open or filtered. The tool has three different scan methods: TCP connect scan, UDP scan and SYN stealth scan. The tool allows to write the results into a specified file.
+This is a CLI tool for scanning specified ports on a target IP address. The tool determines if a port is open, closed or filtered. Depending on the scanning method, if a port's status is unclear, it can show that the port is 'open|filtered' meaning the port is open or filtered. The tool has three different scan methods: TCP connect scan, UDP scan and SYN stealth scan. The tool allows to write the results into a specified file. The TCP connect scan and SYN scan also try to determine the operating system and the services on the specified ports.
 
 ### Technologies used
- - Python + Scapy library for the port scanning tool
- - Git - version control (Gitea)
- - The tool was tested on a Metasploitable2 VM running in VirtualBox
+
+-   Python + Scapy library for the port scanning tool
+-   Git - version control (Gitea)
+-   The tool was tested on a Metasploitable2 VM running in VirtualBox
 
 ## Setup instructions
+
 1. **Clone the repository:**\
-```git clone https://gitea.kood.tech/rasmusolenius/port-prowler.git```
+   `git clone https://gitea.kood.tech/rasmusolenius/port-prowler.git`
 
 2. **Open the project in your IDE and open a terminal**
 
 3. **Install python3, python3-pip and python3-venv, if you don't have these already:**\
-    Pip is used for installing dependencies and venv stands for virtual environment.
+   Pip is used for installing dependencies and venv stands for virtual environment.
 
-    **WSL/Linux:** ```sudo apt install python3 python3-pip python3-venv```
+    **WSL/Linux:** `sudo apt install python3 python3-pip python3-venv`
 
-    **macOS using Homebrew:** ```brew install python```
+    **macOS using Homebrew:** `brew install python`
 
     **Version check - if you want to check which version you have installed:**\
-     ```python --version``` or ```python3 --version```
+     `python --version` or `python3 --version`
 
-4. **Optional for WSL/Linux** - install python-is-python3, if you want to use python instead of python3 in the terminal. Example: ```python main.py``` instead of ```python3 main.py```
+4. **Optional for WSL/Linux** - install python-is-python3, if you want to use python instead of python3 in the terminal. Example: `python main.py` instead of `python3 main.py`
 
-    ```sudo apt install python-is-python3```
+    `sudo apt install python-is-python3`
 
 5. **Initialize a virtual environment** (if python doesn't work in the terminal, try to use python3):\
-    ```python -m venv venv```
+   `python -m venv venv`
 
 6. **Activate venv:**\
-    **WSL/Linux/macOS:**
-    ```source venv/bin/activate```
+   **WSL/Linux/macOS:**
+   `source venv/bin/activate`
 
 7. **Install dependencies:**\
-```pip install -r requirements.txt```
+   `pip install -r requirements.txt`
 
-8. **If you can't use the tool after these steps** -> check if you are using the correct interpreter. For example in VS Code you can press CTRL+Shift+P and then search for ```Python: Select Interpreter```. Look for the interpreter with ```venv/bin/python``` or ```venv/bin/python3```.
+8. **If you can't use the tool after these steps** -> check if you are using the correct interpreter. For example in VS Code you can press CTRL+Shift+P and then search for `Python: Select Interpreter`. Look for the interpreter with `venv/bin/python` or `venv/bin/python3`.
 
-##  Usage guide
+## Usage guide
+
 You can test the tool by scanning your own IP address.
 
-**WSL/Windows:** Open command prompt or PowerShell and run: ```ipconfig``` and look for your IPv4 address.
+**WSL/Windows:** Open command prompt or PowerShell and run: `ipconfig` and look for your IPv4 address.
 
-**Linux/macOS:** ```ifconfig -a | grep "inet"``` in the terminal and look for the first IP address after inet.
+**Linux/macOS:** `ifconfig -a | grep "inet"` in the terminal and look for the first IP address after inet.
 
 ### Usage
+
 If you want to use the UDP or SYN stealth scan, please use sudo at the beginning to use raw packets. Otherwise there will be a PermissionError exception. After pressing enter type your sudo password.\
-```sudo python main.py <ip> [options]```
+`sudo python main.py <ip> [options]`
 
 If you want to use the TCP connect scan, you can drop the sudo command.\
-```python main.py <ip> [options]```
+`python main.py <ip> [options]`
 
-Examples: 
+Examples:
 
-```python main.py xxx.xxx.xxx.xxx -p 20-25 -tcp```\
-```sudo python main.py xxx.xxx.xxx.xxx -p 80,443,8080 -s```\
-```sudo python main.py xxx.xxx.xxx.xxx -p 53 -udp```
+`python main.py -help`\
+`python main.py xxx.xxx.xxx.xxx -p 20-25 -tcp`\
+`sudo python main.py xxx.xxx.xxx.xxx -p 80,443,8080 -s -f results.txt`\
+`sudo python main.py xxx.xxx.xxx.xxx -p 53 -udp`
 
 ### Flags
-- -p -> specify the ports to scan (single, multiple comma-separated or range)
-- -tcp -> TCP connect scan
-- -udp -> UDP scan
-- -s -> SYN stealth scan
-- -f -> write results to a file, like -f results.txt
+
+-   -h -help --help -> usage message
+-   -p -> specify the ports to scan (single, multiple comma-separated or range)
+-   -tcp -> TCP connect scan
+-   -udp -> UDP scan
+-   -s -> SYN stealth scan
+-   -f -> write results to a file, like -f results.txt
 
 ## Essential concepts
 
@@ -111,7 +120,7 @@ Examples:
 
 <details>
 <summary><strong>How does the UDP protocol work and how is it used in port scanning?</strong></summary>
-<em>UDP stands for User Datagram Protocol, which is a connectionless protocol. Connectionless means it's less reliable and faster than TCP, because it doesn't establish a connection before sending the data packets and UDP doesn't need acknowledgements or retransmissions for lost packets. In port scanning, UDP packets are sent to seek out open ports and the responses are analyzed, just like TCP.
+<em>UDP stands for User Datagram Protocol, which is a connectionless protocol. Connectionless means it doesn't establish a connection before sending the data packets and UDP doesn't need acknowledgements or retransmissions for lost packets. In port scanning, UDP packets are sent to seek out open ports and the responses are analyzed, just like TCP.
 </em>
 </details>
 
@@ -131,7 +140,8 @@ Examples:
 <em>TCP scan tries to establish a full connection and then analyzes the response. This is used when the user doesn't have raw packet privileges.
 
 Stealth scans send raw packets the target port and don't complete the TCP connection, which makes them more stealthy. This is the better method, if a user is able to send raw packets.
-    
+
 UDP scan is a connectionless method and sends UDP packets to the targeted ports. It's very rare for open and filtered ports to send any response.
 </em>
+
 </details>
