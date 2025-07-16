@@ -12,7 +12,7 @@ def main():
     parser.add_argument("-tcp", help="TCP connect scan", action="store_true")
     parser.add_argument("-udp", help="UDP scan", action="store_true")
     parser.add_argument("-s", help="SYN stealth scan", action="store_true")
-    parser.add_argument("-f", nargs="?", const="__MISSING__", help="Save output to file (provide filename after flag)")
+    parser.add_argument("-f", nargs="?", const="__MISSING__", help="Save output to a file (provide filename after flag)")
 
     args = parser.parse_args()
 
@@ -33,7 +33,7 @@ def main():
     
     ports = parse_ports(args.p)
     if ports == ValueError:
-        print(f"Error: Specified ports {args.p} are not valid. Please try again.")
+        print(f"Error: Specified ports {args.p} are not valid.")
         print(parser.print_help())
         return
 

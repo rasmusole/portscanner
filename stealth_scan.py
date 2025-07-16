@@ -9,7 +9,7 @@ def syn_stealth_scan(ip_address: str, port: int) -> str|PermissionError:
         syn = TCP(sport=source_port, dport=port, flags="S")
         
         response = sr1(ip/syn, timeout=2, verbose=0)
-        print(response)
+        # print(response)
 
         if response is None:
             line = f"Port {port}: Filtered"

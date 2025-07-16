@@ -11,7 +11,7 @@
 
 <code style="color:red">IMPORTANT!</code> ONLY SCAN NETWORKS THAT YOU OWN OR HAVE PERMISSION TO SCAN!
 
-This is a CLI tool for scanning specified ports on a target IP address. The tool determines if a port is open, closed or filtered. Depending on the scanning method, if a port's status is unclear, it can show that the port is 'open|filtered' meaning the port is open or filtered. The tool has three different scan methods: TCP connect scan, UDP scan and SYN stealth scan. The tool allows to write the results into a specified file. The TCP connect scan and SYN scan also try to determine the operating system and the services on the specified ports.
+This is a CLI tool for scanning specified ports on a target IP address. The tool determines if a port is open, closed or filtered. Depending on the scanning method, if a port's status is unclear, it can show that the port is 'open|filtered' meaning the port is open or filtered. The tool has three different scan methods: TCP connect scan, UDP scan and SYN stealth scan. The tool allows to write the results into a specified file. When doing the TCP connect scan or SYN scan, the tool also tries to determine the operating system and the services on the specified ports.
 
 ### Technologies used
 
@@ -56,7 +56,7 @@ This is a CLI tool for scanning specified ports on a target IP address. The tool
 
 You can test the tool by scanning your own IP address.
 
-**WSL/Windows:** Open command prompt or PowerShell and run: `ipconfig` and look for your IPv4 address.
+**WSL/Windows:** Open command prompt or PowerShell and run `ipconfig` and look for your IPv4 address.
 
 **Linux/macOS:** `ifconfig -a | grep "inet"` in the terminal and look for the first IP address after inet.
 
@@ -65,7 +65,7 @@ You can test the tool by scanning your own IP address.
 If you want to use the UDP or SYN stealth scan, please use sudo at the beginning to use raw packets. Otherwise there will be a PermissionError exception. After pressing enter type your sudo password.\
 `sudo python main.py <ip> [options]`
 
-If you want to use the TCP connect scan, you can drop the sudo command.\
+If you want to use the TCP connect scan, you can run it without the sudo command.\
 `python main.py <ip> [options]`
 
 Examples:
@@ -88,7 +88,7 @@ Examples:
 
 <details>
 <summary><strong>What is a port and its role in networking?</strong></summary>
-<em>A port is a software-based virtual point where network connections begin and end. The computer's operating system manages the ports. Ports allow computers to distinguish between different network traffic and are associated with specific services and processes. For example, port 80 is reserved for HTTP and port 443 for HTTPS. A user can browse the Internet and receive files at the same time, because the services are on different ports.
+<em>A port is a software-based virtual point where network connections begin and end. The computer's operating system manages the ports. Ports allow computers to distinguish between different network traffic and are associated with specific services and processes. For example, port 80 is reserved for HTTP and port 443 for HTTPS. A user can browse the Internet and receive files (File Transfer Protocol) at the same time, because the services are on different ports.
 </em>
 </details>
 
@@ -112,7 +112,7 @@ Examples:
 
 <details>
 <summary><strong>How does the TCP protocol work and how is it used in port scanning?</strong></summary>
-<em>TCP stands for Transmission Control Protocol and it's a internet protocol that provides communication between applications and devices. The protocol is connection-oriented, which means it's reliable. TCP breaks down the data into packets and sequences them before delivering them to their destination. In port scanning, specific TCP packets are sent to find open ports on target system and then analyzing the responses.
+<em>TCP stands for Transmission Control Protocol and it's a Internet protocol that provides communication between applications and devices. The protocol is connection-oriented, which means it's reliable. TCP breaks down the data into packets and sequences them before delivering them to their destination. In port scanning depending on the method, TCP packets are sent or a connection is made to find open ports on a target system and then analyzing the responses.
 </em>
 </details>
 
@@ -120,7 +120,7 @@ Examples:
 
 <details>
 <summary><strong>How does the UDP protocol work and how is it used in port scanning?</strong></summary>
-<em>UDP stands for User Datagram Protocol, which is a connectionless protocol. Connectionless means it doesn't establish a connection before sending the data packets and UDP doesn't need acknowledgements or retransmissions for lost packets. In port scanning, UDP packets are sent to seek out open ports and the responses are analyzed, just like TCP.
+<em>UDP stands for User Datagram Protocol, which is a connectionless protocol. Connectionless means it doesn't establish a connection before sending the data packets and UDP doesn't need acknowledgements or retransmissions for lost packets. In port scanning, UDP packets are sent to seek out open ports and the responses are analyzed.
 </em>
 </details>
 
@@ -128,7 +128,7 @@ Examples:
 
 <details>
 <summary><strong>How does the SYN stealth scan work and how is it used in port scanning?</strong></summary>
-<em>SYN scan is also known as a half-open scan. The scanning method tries to determine the port status without making a full TCP connection. For example, if a TCP synchronize (SYN) packet is sent to the target IP address on a specific port. The target then responds with synchronize-acknowledge (SYN-ACK) packet, if the port is open. The target responds with reset (RST) packet, if the port is closed. SYN scan is the most popular scan, because it's quite fast, effective and reduces the chances of being detected.
+<em>SYN scan is also known as a half-open scan. The scanning method tries to determine the port status without making a full TCP connection. For example, if a TCP synchronize (SYN) packet is sent to the target IP address on a specific port. If the port is open, the target responds with a synchronize-acknowledge (SYN-ACK) packet, then a reset packet is sent to the target to drop the connection request. The target responds with a reset (RST) packet, if the port is closed. SYN scan is the most popular scan, because it's quite fast, effective and reduces the chances of being detected.
 </em>
 </details>
 
@@ -137,11 +137,10 @@ Examples:
 <details>
 <summary><strong>What are the differences between TCP, UDP and stealth scans?</strong></summary>
 
-<em>TCP scan tries to establish a full connection and then analyzes the response. This is used when the user doesn't have raw packet privileges.
+<em>TCP scan tries to establish a full connection and then analyzes the response. This method is used when the user doesn't have raw packet privileges.
 
-Stealth scans send raw packets the target port and don't complete the TCP connection, which makes them more stealthy. This is the better method, if a user is able to send raw packets.
+Stealth scans send raw TCP packets to the target system and don't complete the TCP connection, which makes them more stealthy. This is the better method, if a user is able to send raw packets.
 
 UDP scan is a connectionless method and sends UDP packets to the targeted ports. It's very rare for open and filtered ports to send any response.
 </em>
-
 </details>
